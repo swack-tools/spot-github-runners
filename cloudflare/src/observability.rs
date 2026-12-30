@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::patch::{CONTROLLED_TARGETS, ON_DEMAND_TARGETS};
+use crate::patch::{controlled_targets, ON_DEMAND_TARGETS};
 use crate::state::{
     chrono_iso, load_state, save_state, InstanceRecord, KvStoreBackend, StateError,
 };
@@ -378,15 +378,12 @@ fn infer_instance_target(name: &str, role: &str) -> (String, String) {
         return ("swack-tools".to_string(), "swack-tools/oxidex".to_string());
     }
     let lower = name.to_lowercase();
-    if lower.contains("newznab-tmux") {
-        (
-            "test-user".to_string(),
-            "test-user/newznab-tmux".to_string(),
-        )
-    } else if lower.contains("rustnzb") {
-        ("test-user".to_string(), "test-user/rustnzb".to_string())
-    } else if lower.contains("nntp-proxy") {
-        ("test-user".to_string(), "test-user/nntp-proxy".to_string())
+    let configured = controlled_targets()
+        .iter()
+        .filter_map(|t| t.split_once('/').map(|(owner, repo)| (owner, repo, *t)))
+        .find(|(_, repo, _)| lower.contains(&repo.to_lowercase()));
+    if let Some((owner, _, target)) = configured {
+        (owner.to_string(), target.to_string())
     } else if lower.contains("bt-to-all-devices") {
         (
             "swack-tools".to_string(),
@@ -702,9 +699,8 @@ pub async fn handle_get_observability<K: KvStoreBackend>(
     let mut org_set: BTreeSet<String> = BTreeSet::new();
     let mut repo_set: BTreeSet<String> = BTreeSet::new();
     org_set.insert("swack-tools".to_string());
-    org_set.insert("test-user".to_string());
     repo_set.insert("swack-tools/oxidex".to_string());
-    for t in CONTROLLED_TARGETS.iter().chain(ON_DEMAND_TARGETS.iter()) {
+    for t in controlled_targets().iter().chain(ON_DEMAND_TARGETS.iter()) {
         if t.contains('/') {
             repo_set.insert((*t).to_string());
             if let Some(o) = t.split('/').next() {

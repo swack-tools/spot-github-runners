@@ -1,0 +1,3 @@
+# Placeholder runner targets for `cargo test`. Production reads the SPOT_EXTRA_TARGETS Worker secret.
+[env]
+SPOT_EXTRA_TARGETS = "test-user/newznab-tmux,test-user/rustnzb,test-user/nntp-proxy"

@@ -1231,7 +1231,7 @@ let GLOBAL_ARCH_FILTER = "all";
 let GLOBAL_MAX_LATENCY_MS = null;
 let LATENCY_AUTOREFRESH_TIMER = null;
 let LATENCY_RELOAD_DEBOUNCE = null;
-let KNOWN_TARGETS = ["swack-tools", "swack-tools/bt-to-all-devices", "test-user/newznab-tmux", "test-user/rustnzb", "test-user/nntp-proxy"];
+let KNOWN_TARGETS = ["swack-tools", "swack-tools/bt-to-all-devices"];
 let SELECTED_TARGETS = null;
 let QUAL_ACTIVE_ROLE = "cicd_runner";
 let LAST_QUAL_DATA = { cicd_runner: null, rust_builder: null };
@@ -3393,7 +3393,7 @@ return { init, refresh, add, remove, render, state: S };
 window.DashboardAdmins = DashboardAdmins;
 let OBS_STATE = null;
 let OBS_SELECTED_TARGETS = null;
-let OBS_CATALOG_TARGETS = ["swack-tools", "test-user", "swack-tools/oxidex", "swack-tools/spot-github-runners", "test-user/newznab-tmux", "test-user/rustnzb", "test-user/nntp-proxy"];
+let OBS_CATALOG_TARGETS = ["swack-tools", "swack-tools/oxidex", "swack-tools/spot-github-runners"];
 let OBS_LOG_DEBOUNCE = null;
 function onObsRoleFilterChange() {
 const roleEl = document.getElementById("obs-role-filter");

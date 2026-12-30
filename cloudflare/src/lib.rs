@@ -290,6 +290,12 @@ fn resolve_env_non_empty(env: &Env, key: &str) -> Option<String> {
     None
 }
 
+/// Loads the deployment's extra runner targets before anything reads the target list.
+fn configure_targets_from_env(env: &Env) {
+    let raw = resolve_env_non_empty(env, patch::EXTRA_TARGETS_KEY).unwrap_or_default();
+    patch::configure_controlled_targets(&raw);
+}
+
 /// Resolves the GitHub OAuth client ID from Worker vars or secrets.
 /// Refuses to fall back to `mock-spot-client-id` when production OAuth is enabled.
 pub fn resolve_oauth_client_id(
@@ -331,6 +337,7 @@ fn is_mock_auth_allowed(env: &Env) -> bool {
 /// Top-level fetch handler for the Cloudflare Worker.
 #[event(fetch)]
 pub async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
+    configure_targets_from_env(&env);
     let url = req.url()?;
     let path = url.path();
 
@@ -1154,7 +1161,7 @@ pub async fn fetch(mut req: Request, env: Env, _ctx: Context) -> Result<Response
                 .await
                 .map_err(|e| Error::RustError(e.to_string()))?;
             let mut targets: Vec<String> = if bundle.state.controlled_targets.is_empty() {
-                patch::CONTROLLED_TARGETS
+                patch::controlled_targets()
                     .iter()
                     .map(|s| s.to_string())
                     .collect()
@@ -3133,6 +3140,7 @@ pub async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
         "Scheduled fleet reconciliation triggered at {}",
         event.cron()
     );
+    configure_targets_from_env(&env);
     let now = current_time_epoch();
     if let Ok(kv) = env.kv("SPOT_KV") {
         let sa_key = env

@@ -566,3 +566,13 @@ fn test_yaml_flow_collection_edge_cases() {
         serde_json::json!(["it's", "b"])
     );
 }
+
+#[test]
+fn extra_targets_are_parsed_after_the_built_in_ones() {
+    use spot_dashboard_edge::patch::parse_controlled_targets;
+    assert_eq!(parse_controlled_targets(""), ["swack-tools"]);
+    assert_eq!(
+        parse_controlled_targets(" test-user/app-one ,, bad target ,a/b/c,Swack-Tools,other-org"),
+        ["swack-tools", "test-user/app-one", "other-org"]
+    );
+}

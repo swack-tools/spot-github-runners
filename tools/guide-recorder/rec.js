@@ -11,19 +11,20 @@ const IMAGES = path.resolve(__dirname, '../../docs/images');
 const WORK = process.env.RECORD_DIR || path.join(os.tmpdir(), 'guide-recorder');
 const W = 1440, H = 900;
 
+// Deployment-specific names to hide, as JSON pairs: [["real-owner/real-repo", "example-user/app-one"]].
+// List longer names first. Keep the real values out of this file.
+const EXTRA_MASKS = JSON.parse(process.env.GUIDE_EXTRA_MASKS || '[]');
+
 const MASKS = [
+  ...EXTRA_MASKS,
   ['swack-tools/spot-github-runners', 'example-org/fleet-config'],
   ['swack-tools/spot-runners-config', 'example-org/fleet-config'],
   ['swack-tools/bt-to-all-devices', 'example-org/service-b'],
   ['swack-tools/oxidex', 'example-org/service-a'],
-  ['test-user/newznab-tmux', 'example-user/app-one'],
-  ['test-user/rustnzb', 'example-user/app-two'],
-  ['test-user/nntp-proxy', 'example-user/app-three'],
   ['spot.swacktech.com', 'dashboard.example.com'],
   ['swacktech.com', 'example.com'],
   ['homelab-424523', 'example-ci-fleet'],
   ['swack-tools', 'example-org'],
-  ['test-user', 'example-user'],
   ['swackhamer', 'ci-owner'],
   ['thedancingdeveloper', 'ci-admin'],
   ['619624', '100001'],

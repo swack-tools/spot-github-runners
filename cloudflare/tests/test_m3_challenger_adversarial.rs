@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 
 use spot_dashboard_edge::gcp::{GceInsertInstanceRequest, GceMetadata, GceOperation};
 use spot_dashboard_edge::github::RunnerBootstrapConfig;
-use spot_dashboard_edge::patch::CONTROLLED_TARGETS;
+use spot_dashboard_edge::patch::controlled_targets;
 use spot_dashboard_edge::reconciler::*;
 use spot_dashboard_edge::state::{invalidate_state_cache, KvStoreBackend, StateError};
 
@@ -176,7 +176,7 @@ impl GitHubReconcilerClient for AdversarialGitHubReconciler {
 static ADVERSARIAL_TEST_MUTEX: Mutex<()> = Mutex::new(());
 
 fn populate_all_floor_hosts(gcp: &AdversarialGcpReconciler) {
-    for target in CONTROLLED_TARGETS {
+    for target in controlled_targets() {
         let slug = target.replace('/', "-").to_lowercase();
         gcp.instances.lock().unwrap().push(SimpleGceInstance {
             id: Some(format!("vm-{}", slug)),
@@ -407,10 +407,10 @@ async fn test_adversarial_floor_keeper_exact_specs_and_inflight_dedup() {
 
     // 0 hosts in GCE: Floor keeper must launch exactly 1 host per controlled target (4 targets)
     let rep = run_reconciliation(&kv, &gcp, &gh, now).await.unwrap();
-    assert_eq!(rep.launched_hosts.len(), CONTROLLED_TARGETS.len());
+    assert_eq!(rep.launched_hosts.len(), controlled_targets().len());
     assert_eq!(
         gcp.inserted_instances.lock().unwrap().len(),
-        CONTROLLED_TARGETS.len()
+        controlled_targets().len()
     );
 
     // Validate hardware floor and configuration invariants for every launched host

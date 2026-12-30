@@ -5,7 +5,7 @@
 //! it wants, whether jobs need a Docker daemon, CPU features, Rust toolchains and Ubuntu packages.
 //!
 //! The spec is a request, not configuration the Worker trusts blindly:
-//! - Only targets the operator already serves (`CONTROLLED_TARGETS`, `ON_DEMAND_TARGETS`) are read.
+//! - Only targets the operator already serves (`controlled_targets`, `ON_DEMAND_TARGETS`) are read.
 //! - Every value is checked against a strict grammar and a cap. Unknown keys are refused so a typo
 //!   never drops a setting silently.
 //! - Repository text never reaches a shell. Toolchain installs are commands the Worker writes from

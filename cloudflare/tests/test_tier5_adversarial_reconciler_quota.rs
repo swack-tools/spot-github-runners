@@ -14,7 +14,7 @@ use std::sync::{Arc, Mutex};
 
 use spot_dashboard_edge::gcp::*;
 use spot_dashboard_edge::github::*;
-use spot_dashboard_edge::patch::CONTROLLED_TARGETS;
+use spot_dashboard_edge::patch::controlled_targets;
 use spot_dashboard_edge::reconciler::*;
 use spot_dashboard_edge::state::{invalidate_state_cache, KvStoreBackend, StateError};
 
@@ -237,7 +237,7 @@ impl GitHubReconcilerClient for Tier5MockGitHubReconciler {
 }
 
 fn populate_all_floor_hosts(gcp: &Tier5MockGcpReconciler) {
-    for target in CONTROLLED_TARGETS {
+    for target in controlled_targets() {
         let slug = target.replace('/', "-").to_lowercase();
         gcp.instances.lock().unwrap().push(SimpleGceInstance {
             id: Some(format!("vm-{}", slug)),

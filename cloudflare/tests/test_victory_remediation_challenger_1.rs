@@ -713,7 +713,7 @@ async fn test_adversarial_reconciler_queries_repo_target_and_matches_expected_ru
     let gcp = ChallengerMockGcp::default();
     let gh = ChallengerMockGitHubReconciler::default();
 
-    // 1. Configure repository target runner under repos/test-user/newznab-tmux (one of CONTROLLED_TARGETS)
+    // 1. Configure repository target runner under repos/test-user/newznab-tmux (one of the controlled targets)
     let repo_target = "repos/test-user/newznab-tmux";
     gh.target_runners.lock().unwrap().insert(
         repo_target.to_string(),

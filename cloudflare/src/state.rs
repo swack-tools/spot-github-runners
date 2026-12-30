@@ -711,16 +711,17 @@ pub fn infer_instance_target(inst: &serde_json::Value, default_org: &str) -> Str
         .and_then(|v| v.as_str())
         .unwrap_or("")
         .to_lowercase();
-    for repo_target in [
-        "test-user/newznab-tmux",
-        "test-user/rustnzb",
-        "test-user/nntp-proxy",
+    let configured = crate::patch::controlled_targets()
+        .iter()
+        .copied()
+        .filter(|t| t.contains('/'));
+    for repo_target in configured.chain([
         "Appz4Fun/nzbget",
         "Appz4Fun",
         "swack-tools/bt-to-all-devices",
         "swack-tools/oxidex",
         "swack-tools/spot-github-runners",
-    ] {
+    ]) {
         let slug = repo_target.replace('/', "-").to_lowercase();
         let safe_slug = if slug.len() > 24 { &slug[..24] } else { &slug };
         if name_lower.contains(safe_slug) {
@@ -2464,7 +2465,7 @@ pub fn apply_dynamic_overview_filtering(
         .cloned()
         .unwrap_or_default();
 
-    let mut available_targets: Vec<String> = crate::patch::CONTROLLED_TARGETS
+    let mut available_targets: Vec<String> = crate::patch::controlled_targets()
         .iter()
         .chain(crate::patch::ON_DEMAND_TARGETS.iter())
         .map(|s| s.to_string())
@@ -3168,7 +3169,7 @@ pub fn evaluate_cicd_runner_scaling(
     let queued_jobs = state.scaling_telemetry.queued_jobs;
 
     let targets: Vec<String> = if state.controlled_targets.is_empty() {
-        crate::patch::CONTROLLED_TARGETS
+        crate::patch::controlled_targets()
             .iter()
             .map(|t| t.to_string())
             .collect()
@@ -3720,7 +3721,7 @@ pub fn collect_visible_dashboard_targets(state: &DashboardState) -> Vec<String> 
     for t in &state.controlled_targets {
         push_unique(t);
     }
-    for t in crate::patch::CONTROLLED_TARGETS {
+    for t in crate::patch::controlled_targets() {
         push_unique(t);
     }
     for t in crate::patch::ON_DEMAND_TARGETS {

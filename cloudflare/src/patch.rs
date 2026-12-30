@@ -27,6 +27,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::sync::OnceLock;
 
 pub const SCHEMA_VERSION: &str = "spot-runner-patch-v1";
 
@@ -59,17 +60,51 @@ pub const PERMITTED_ARM64_MACHINE_TYPES: &[&str] = &[
     "t2a-standard-8",
 ];
 
-pub const CONTROLLED_TARGETS: &[&str] = &[
-    "swack-tools",
-    "test-user/newznab-tmux",
-    "test-user/rustnzb",
-    "test-user/nntp-proxy",
-];
+/// Targets every deployment serves. Deployment-specific ones come from [`EXTRA_TARGETS_KEY`].
+const BUILT_IN_TARGETS: &[&str] = &["swack-tools"];
+
+/// Worker secret (or variable) listing extra always-on targets as comma-separated `org` or
+/// `owner/repo` names, so a deployment's repositories stay out of the source.
+pub const EXTRA_TARGETS_KEY: &str = "SPOT_EXTRA_TARGETS";
+
+static CONTROLLED_TARGETS: OnceLock<Vec<&'static str>> = OnceLock::new();
+
+/// Built-in targets followed by the valid, distinct entries in `raw`.
+pub fn parse_controlled_targets(raw: &str) -> Vec<String> {
+    let mut out: Vec<String> = BUILT_IN_TARGETS.iter().map(|t| t.to_string()).collect();
+    for t in raw.split(',').map(str::trim) {
+        if crate::runner_pools::is_valid_target(t) && !out.iter().any(|o| o.eq_ignore_ascii_case(t))
+        {
+            out.push(t.to_string());
+        }
+    }
+    out
+}
+
+fn leak_targets(raw: &str) -> Vec<&'static str> {
+    parse_controlled_targets(raw)
+        .into_iter()
+        .map(|t| &*t.leak())
+        .collect()
+}
+
+/// Sets the extra targets from the Worker environment. Both event handlers call this first; later
+/// calls in the same isolate do nothing, because a changed secret always starts new isolates.
+pub fn configure_controlled_targets(raw: &str) {
+    CONTROLLED_TARGETS.get_or_init(|| leak_targets(raw));
+}
+
+/// Targets kept at their runner floor. Native builds that never configure them (tests) read the
+/// process environment, which `.cargo/config.toml` fills with placeholders.
+pub fn controlled_targets() -> &'static [&'static str] {
+    CONTROLLED_TARGETS
+        .get_or_init(|| leak_targets(&std::env::var(EXTRA_TARGETS_KEY).unwrap_or_default()))
+}
 
 pub const ON_DEMAND_TARGETS: &[&str] = &["swack-tools/bt-to-all-devices"];
 
 pub fn is_supported_patch_target(target: &str) -> bool {
-    CONTROLLED_TARGETS.contains(&target) || ON_DEMAND_TARGETS.contains(&target)
+    controlled_targets().contains(&target) || ON_DEMAND_TARGETS.contains(&target)
 }
 
 pub const FORBIDDEN_MOUNTS: &[&str] = &[

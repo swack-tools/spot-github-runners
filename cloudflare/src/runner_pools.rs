@@ -407,7 +407,7 @@ pub fn runner_group_for(target: &str) -> (&'static str, u32) {
 /// already uses. Other organizations or repositories can still be typed in.
 pub fn suggested_targets(state: &DashboardState) -> Vec<String> {
     let mut out: Vec<String> = if state.controlled_targets.is_empty() {
-        crate::patch::CONTROLLED_TARGETS
+        crate::patch::controlled_targets()
             .iter()
             .map(|s| s.to_string())
             .collect()

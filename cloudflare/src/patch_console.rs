@@ -3,7 +3,7 @@
 //! Manages runner manifests in `swack-tools/spot-runners-config`:
 //! - Root defaults: `defaults.yaml`
 //! - Target repos: `repos/<owner>/<repo>.yaml`
-//! - Controlled targets: `swack-tools`, `test-user/newznab-tmux`, `test-user/rustnzb`, `test-user/nntp-proxy`
+//! - Controlled targets: `swack-tools` and the targets in `SPOT_EXTRA_TARGETS`
 //! - GitHub Git Data & Pull Request API workflow with abstract transport for offline test mockability.
 
 use async_trait::async_trait;
@@ -13,8 +13,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use crate::patch::{
-    classify_rollout_values, compute_canonical_patch_sha256, is_supported_patch_target,
-    validate_patch_manifest, RolloutClassification, CONTROLLED_TARGETS, ON_DEMAND_TARGETS,
+    classify_rollout_values, compute_canonical_patch_sha256, controlled_targets,
+    is_supported_patch_target, validate_patch_manifest, RolloutClassification, ON_DEMAND_TARGETS,
 };
 
 pub const CONFIG_REPO: &str = "swack-tools/spot-runners-config";
@@ -378,7 +378,7 @@ pub fn resolve_target_from_repo_or_path(repo_or_path: &str) -> String {
 
 /// GET /api/patch-console/bootstrap
 pub fn handle_bootstrap() -> (u16, Value) {
-    let mut repositories: Vec<Value> = CONTROLLED_TARGETS
+    let mut repositories: Vec<Value> = controlled_targets()
         .iter()
         .filter(|&&t| t != "swack-tools")
         .map(|&t| {
@@ -413,7 +413,7 @@ pub fn handle_bootstrap() -> (u16, Value) {
                 "present": true,
             },
             "repositories": repositories,
-            "controlled_targets": CONTROLLED_TARGETS,
+            "controlled_targets": controlled_targets(),
             "on_demand_targets": ON_DEMAND_TARGETS,
             "executor": {
                 "available": false,

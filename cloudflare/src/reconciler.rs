@@ -2,7 +2,7 @@
 //!
 //! Subsystems:
 //! 1. Multi-tick state machine (`creating` -> `booting` -> `done`).
-//! 2. Floor target keeper (`CONTROLLED_TARGETS`: maintains >= 1 managed host per target,
+//! 2. Floor target keeper (`controlled_targets`: maintains >= 1 managed host per target,
 //!    >= 16 vCPU / 32 GiB RAM, 2 runners @ 7 vCPU / 14 GiB RAM, daily cap <= $1.50/day).
 //! 3. Scale-up policy: scale up additional Spot hosts ONLY when `queued_jobs >= 20`.
 //! 4. Preempted VM (`TERMINATED` GCE instances) deletion with `deleteDisk=ALL`.
@@ -21,7 +21,7 @@ use std::sync::Mutex;
 
 use crate::gcp::{GceAttachedDisk, GceInsertInstanceRequest, GceMetadata, GceOperation};
 use crate::github::RunnerBootstrapConfig;
-use crate::patch::CONTROLLED_TARGETS;
+use crate::patch::controlled_targets;
 use crate::state::{load_state, save_state, InstanceRecord, KvStoreBackend, StateError};
 
 pub const DEFAULT_MACHINE_TYPE: &str = "c4d-highcpu-16";
@@ -1410,7 +1410,7 @@ where
     };
 
     let controlled_targets = if bundle.state.controlled_targets.is_empty() {
-        CONTROLLED_TARGETS
+        controlled_targets()
             .iter()
             .map(|s| s.to_string())
             .collect::<Vec<_>>()

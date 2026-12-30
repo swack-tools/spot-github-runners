@@ -3,7 +3,7 @@
 
 use async_trait::async_trait;
 use serde_json::json;
-use spot_dashboard_edge::patch::{compute_canonical_patch_sha256, CONTROLLED_TARGETS};
+use spot_dashboard_edge::patch::{compute_canonical_patch_sha256, controlled_targets};
 use spot_dashboard_edge::patch_console::{
     handle_bootstrap, handle_manifest, handle_preview, handle_save, handle_validate,
     make_valid_manifest_json, GitHubTransport, MockGitHubTransport, CONFIG_REPO,
@@ -19,7 +19,7 @@ fn test_patch_console_bootstrap() {
         .as_array()
         .expect("array of targets");
     assert_eq!(targets.len(), 4);
-    for t in CONTROLLED_TARGETS {
+    for t in controlled_targets() {
         assert!(
             targets.iter().any(|v| v.as_str() == Some(*t)),
             "Target {} must be in bootstrap",
@@ -32,7 +32,7 @@ fn test_patch_console_bootstrap() {
 async fn test_patch_console_manifest_loading_controlled_targets() {
     let mock = MockGitHubTransport::new();
 
-    for target in CONTROLLED_TARGETS {
+    for target in controlled_targets() {
         let (status, body) = handle_manifest(target, &mock, "mock_token").await;
         assert_eq!(
             status, 200,

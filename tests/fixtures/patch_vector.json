@@ -130,9 +130,9 @@
           "dockerfile_run": "php -v && composer --version\n"
         }
       },
-      "raw_dict_sha256": "0c0a44a79d0365ef83c9d235581022fe875240f737cac80ce9ca7fd17134a1ce",
+      "raw_dict_sha256": "07f5e9bb6e7403accf1ac76709a48800ae602428c0ef32a80f92d05af04b5246",
       "canonical_json": "{\"container\":{\"apt_packages\":[\"php-cli\",\"php-ffi\",\"composer\"],\"dockerfile_run\":\"php -v && composer --version\\n\",\"files\":[{\"content\":\"ffi.enable=true\\nmemory_limit=1G\\n\",\"mode\":\"0644\",\"owner\":\"root:root\",\"path\":\"/etc/php-ffi-runner.ini\"}],\"mounts\":[{\"read_only\":false,\"source\":\"/mnt/runner-data/nntmux-cache\",\"target\":\"/work/.nntmux-cache\"}],\"sysctl\":{\"net.ipv4.tcp_rmem\":\"4096 87380 67108864\",\"net.ipv4.tcp_wmem\":\"4096 65536 67108864\"}},\"hardware\":{\"arch\":\"x86_64\",\"extra_labels\":[\"avx512-vbmi2\",\"nntmux-simd\"],\"isa\":[\"avx512-vbmi2\"],\"min_ram_gib\":64,\"min_vcpu\":16,\"qualify_command\":\"grep -q avx512_vbmi2 /proc/cpuinfo\\n\"},\"host\":{\"apt_packages\":[\"linux-perf\"],\"boot_mkdirs\":[\"/mnt/runner-data/nntmux-cache\"],\"boot_script\":\"chown 1001:1001 /mnt/runner-data/nntmux-cache\\n\",\"files\":[{\"content\":\"* soft nofile 1048576\\n* hard nofile 1048576\\n\",\"mode\":\"0644\",\"owner\":\"root:root\",\"path\":\"/etc/security/limits.d/99-nntmux.conf\"}],\"sysctl\":{\"net.core.rmem_max\":\"134217728\",\"net.core.wmem_max\":\"134217728\",\"vm.max_map_count\":\"262144\"}},\"repository\":\"test-user/newznab-tmux\",\"schema\":\"spot-runner-patch-v1\"}",
-      "patch_sha256": "759ecb98c3f8e53e9f882f37eb0bdf76ead66ee81a7a24af6d1f649e33dfd012"
+      "patch_sha256": "c90a38de923bf6bf306905732ead709ca76d47aca7677ec7d61576b5176deff9"
     },
     {
       "id": "v4_unicode_boot_script_manifest",
